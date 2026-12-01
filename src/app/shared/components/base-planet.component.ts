@@ -9,6 +9,10 @@ import { QuakeData, PlanetFilters } from '../interfaces/planet.interface';
 export abstract class BasePlanetComponent implements OnInit, OnDestroy {
   isLoading = false;
   quakesData: QuakeData[] = [];
+
+  get usingSampleData(): boolean {
+    return this.planetService.usingFallback;
+  }
   protected destroy$ = new Subject<void>();
 
   constructor(protected planetService: BasePlanetService) {}

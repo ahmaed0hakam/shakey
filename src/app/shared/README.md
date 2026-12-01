@@ -17,8 +17,6 @@ shared/
 │   └── planet.interface.ts
 ├── constants/           # Application constants
 │   └── planet.constants.ts
-├── styles/              # Shared styles
-│   └── common.sass
 └── index.ts             # Barrel export file
 ```
 
@@ -76,7 +74,6 @@ const coords = this.planetUtility.latLongToSpherical(lat, long, radius);
 
 ## 🎨 Styling
 
-Use the shared styles in `common.sass` for consistent UI patterns:
 
 ```sass
 // Use utility classes

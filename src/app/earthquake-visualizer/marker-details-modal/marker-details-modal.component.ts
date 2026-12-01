@@ -1,24 +1,21 @@
+import { Component, inject } from '@angular/core';
+import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogTitle } from '@angular/material/dialog';
+import { QuakeData } from '../../shared/interfaces/planet.interface';
+import { PlanetUtilityService } from '../../shared/services/planet-utility.service';
 
-import { Component, Inject, OnInit } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialog, MatDialogActions, MatDialogContent, MatDialogRef } from '@angular/material/dialog';
+export interface MarkerDetailsData {
+  quake: QuakeData;
+  planetName: string;
+  imageUrl: string;
+}
 
 @Component({
   selector: 'app-marker-details-modal',
   templateUrl: './marker-details-modal.component.html',
-  styleUrls: ['./marker-details-modal.component.sass'],
-  imports: [MatDialogContent, MatDialogActions]
+  styleUrl: './marker-details-modal.component.sass',
+  imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatDialogClose]
 })
-export class MarkerDetailsModal implements OnInit {
-  constructor(
-    public dialogRef: MatDialogRef<MarkerDetailsModal>,
-    @Inject(MAT_DIALOG_DATA) public markerDetails: any
-  ) {}
-
-  ngOnInit() { // Changed to ngOnInit (lowercase 'n')
-    console.log(this.markerDetails);
-  }
-
-  close(): void {
-    this.dialogRef.close();
-  }
+export class MarkerDetailsModal {
+  readonly data = inject<MarkerDetailsData>(MAT_DIALOG_DATA);
+  readonly format = inject(PlanetUtilityService);
 }

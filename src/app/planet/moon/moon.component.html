@@ -1,4 +1,6 @@
-<app-sidebar (filtersChange)="getQuakes($event)"></app-sidebar>
-@if (!isLoading) {
-  <app-earthquake-visualizer [planet]="'moon'" [quakesData]="quakesData"></app-earthquake-visualizer>
-}
+<app-planet-explorer
+  planet="moon"
+  [quakes]="quakesData"
+  [loading]="isLoading"
+  [sampleData]="usingSampleData"
+  (filtersChange)="getQuakes($event)" />
