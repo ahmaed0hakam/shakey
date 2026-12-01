@@ -1,14 +1,10 @@
-<h2 mat-dialog-title>Marker Details</h2>
-<mat-dialog-content>
-  <p>Latitude: {{ markerDetails?.userData?.lat }}</p>
-  <p>Longitude: {{ markerDetails?.userData?.long }}</p>
-  <p *ngIf="markerDetails?.userData?.planet == 'moon'">The Cause: Impact</p>
-  <img *ngIf="markerDetails?.userData?.planet == 'moon'" [src]="'assets/images/quakes/'+markerDetails.userData.id+'.jpg'" alt="" width="600">
-
-  <img *ngIf="markerDetails?.userData?.planet == 'mars'" [src]="'assets/images/mars/'+markerDetails.userData.id+'.jpg'" alt="" width="800">
-
-
+<h2 mat-dialog-title>{{ data.planetName }} seismogram</h2>
+<mat-dialog-content tabindex="0">
+  <p>{{ format.formatCoordinates(data.quake.lat, data.quake.long) }}</p>
+  <div class="scroll">
+    <img [src]="data.imageUrl" alt="Seismogram for this quake">
+  </div>
 </mat-dialog-content>
-<mat-dialog-actions>
-  <button class="btn-secondary" (click)="close()">Close</button>
+<mat-dialog-actions align="end">
+  <button type="button" class="btn" mat-dialog-close>Close</button>
 </mat-dialog-actions>

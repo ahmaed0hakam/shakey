@@ -1,13 +1,12 @@
-<div class="sidebar">
-    <div class="content">
-        <div>
-            <h2>Filters</h2>
-            <mat-card>
-                <h5>Date</h5>
-                <mat-calendar [selected]="selectedRangeValue" [startAt]="pastDate"
-                    (selectedChange)="selectedDateChange($event)"></mat-calendar>
-            </mat-card>
-        </div>
-        <button class="btn-bluesky" (click)="search()" [disabled]="!filters.from && !filters.to" [class.disabled]="!filters.from && !filters.to">Search</button>
-    </div>
+<p aria-live="polite">
+  @if (range?.start) {
+    {{ range?.start | date: 'mediumDate' }} – {{ range?.end ? (range?.end | date: 'mediumDate') : 'pick an end date' }}
+  } @else {
+    Pick a start date, then an end date.
+  }
+</p>
+<mat-calendar [selected]="range" [startAt]="pastDate" (selectedChange)="selectedDateChange($event)" />
+<div class="actions">
+  <button type="button" class="btn" (click)="clear()" [disabled]="!range">Clear</button>
+  <button type="button" class="btn btn-primary" (click)="search()" [disabled]="!range?.start">Show quakes</button>
 </div>

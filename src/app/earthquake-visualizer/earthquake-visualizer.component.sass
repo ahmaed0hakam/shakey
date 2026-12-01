@@ -1,59 +1,46 @@
-@import "../../../src/assets/sass/_variables"
 :host
-    display: block
-    margin-top: 93px
-    position: relative
-    background-size: cover
+  display: grid
+  place-items: center
 
-
-::ng-deep canvas
-    width: 100% !important
-    height: 100% !important
-
-.pins-list
+.canvas
   position: absolute
-  top: 20px
-  right: 10px
-  background: rgba(0, 0, 0, 0.7)
-  color: white
-  padding: 10px
-  border-radius: 12px
-  z-index: 10
+  inset: 0
+  opacity: 0
+  transition: opacity .6s
 
-  h2
-    margin: 0 0 10px 0
+  &.ready
+    opacity: 1
 
-  ul
-    list-style: none
-    padding: 0
-    max-height: 40%
-    overflow-y: auto
-    margin: 0
+  &.failed
+    display: none
 
-  li
-    margin: 5px 0
-
-.quakes-visualizer
-  height: 100%
-  .canvas-container
-      height: 100%
-
-.custom-menu 
-  position: absolute
-  background: white
-  border: 1px solid #ccc
-  border-radius: 12px
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2)
-  left: -90px
-  z-index: 10
-  display: flex
-  flex-direction: column
-  .custom-menu button
+  ::ng-deep canvas
     display: block
-    width: 100%
-    padding: 10px
-    border: none
-    background: transparent
-    cursor: pointer
-    &:hover
-      background: #f0f0f0
+    cursor: grab
+    touch-action: none
+
+    &:active
+      cursor: grabbing
+
+p
+  max-width: 32ch
+  padding: 0 16px
+  color: var(--text-dim)
+  text-align: center
+
+.trace
+  width: 200px
+
+  path
+    fill: none
+    stroke: var(--accent)
+    stroke-width: 2
+    stroke-linejoin: round
+    stroke-dasharray: 1
+    animation: trace 1.4s linear infinite
+
+@keyframes trace
+  from
+    stroke-dashoffset: 1
+  to
+    stroke-dashoffset: -1

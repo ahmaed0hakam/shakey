@@ -1,0 +1,122 @@
+<section class="stage" [attr.aria-label]="planetName + ' globe'">
+  <h1 [style.--letters]="planetName.length">{{ planetName }}</h1>
+  <app-earthquake-visualizer
+    [planet]="planet"
+    [quakesData]="quakes"
+    [selectedId]="selected?.id ?? null"
+    (markerSelect)="select($event)" />
+</section>
+
+<aside
+  #panel
+  class="panel"
+  [class.open]="sheetOpen"
+  [class.dragging]="dragging"
+  [attr.aria-label]="planetName + ' quakes'">
+  <div
+    class="grip"
+    (pointerdown)="dragStart($event)"
+    (pointermove)="dragMove($event)"
+    (pointerup)="dragEnd()"
+    (pointercancel)="dragEnd()">
+    <button
+      type="button"
+      class="handle"
+      (click)="handleClick($event)"
+      [attr.aria-expanded]="sheetOpen"
+      [attr.aria-label]="sheetOpen ? 'Collapse panel' : 'Expand panel'"><span></span></button>
+
+    <div class="head">
+      @if (view === 'list') {
+        <h2>
+          @if (loading) { Loading quakes } @else { {{ quakes.length }} {{ quakes.length === 1 ? 'quake' : 'quakes' }} }
+          @if (sampleData && !loading) { <small>Sample data</small> }
+        </h2>
+        <button type="button" class="btn" (click)="openFilters()">{{ filters ? 'Edit dates' : 'Filter by date' }}</button>
+      } @else {
+        <button type="button" class="btn back" (click)="back()">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          All quakes
+        </button>
+        @if (view === 'detail' && quakes.length > 1) {
+          <div class="steps">
+            <button type="button" class="btn icon" aria-label="Previous quake" (click)="step(-1)">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m3 10 5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" class="btn icon" aria-label="Next quake" (click)="step(1)">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  @if (loading) { <div class="progress" role="status"><span class="visually-hidden">Loading quakes</span></div> }
+
+  <div #panelBody class="body">
+    @switch (view) {
+      @case ('list') {
+        @if (filters?.startDate) {
+          <div class="active-filter">
+            <span>{{ filters?.startDate | date: 'mediumDate' : 'UTC' }}@if (filters?.endDate) { – {{ filters?.endDate | date: 'mediumDate' : 'UTC' }} } @else { onwards }</span>
+            <button type="button" (click)="applyFilters(null)">Clear</button>
+          </div>
+        }
+        <ul>
+          @for (quake of quakes; track quake.id) {
+            <li>
+              <button type="button" class="row" (click)="select(quake)">
+                <span class="pin" aria-hidden="true"></span>
+                <span class="coords">{{ format.formatCoordinates(quake.lat, quake.long) }}</span>
+                @if (quake.magnitude !== undefined) { <span class="mag">M {{ quake.magnitude }}</span> }
+              </button>
+            </li>
+          } @empty {
+            @if (!loading) {
+              <li class="empty">
+                <p>No quakes recorded in this range.</p>
+                @if (filters) { <button type="button" class="btn" (click)="applyFilters(null)">Clear dates</button> }
+              </li>
+            }
+          }
+        </ul>
+        @if (sampleData && !loading) {
+          <p class="notice">Showing sample locations because live data could not be loaded. Date filters have no effect on them.</p>
+        }
+        @if (config; as c) {
+          <dl class="facts">
+            <div><dt>Gravity</dt><dd>{{ c.gravity }} g</dd></div>
+            <div><dt>Atmosphere</dt><dd>{{ c.atmosphere ? 'Yes' : 'None' }}</dd></div>
+          </dl>
+        }
+      }
+
+      @case ('detail') {
+        @if (selected; as quake) {
+          <dl class="detail" aria-live="polite">
+            <div><dt>Location</dt><dd class="mono">{{ format.formatCoordinates(quake.lat, quake.long) }}</dd></div>
+            @if (config?.quakeCause; as cause) { <div><dt>Cause</dt><dd>{{ cause }}</dd></div> }
+            @if (quake.date) { <div><dt>Date</dt><dd>{{ quake.date | date: 'mediumDate' : 'UTC' }}</dd></div> }
+            @if (quake.magnitude !== undefined) { <div><dt>Magnitude</dt><dd>{{ quake.magnitude }}</dd></div> }
+            @if (quake.depth !== undefined) { <div><dt>Depth</dt><dd>{{ quake.depth }} km</dd></div> }
+          </dl>
+          @if (recordUrl && !recordMissing) {
+            <button type="button" class="record" (click)="openRecord()">
+              <img [src]="recordUrl" alt="Seismogram for this quake" (error)="recordMissing = true">
+              <span>View seismogram</span>
+            </button>
+          } @else {
+            <p class="notice">No seismogram is available for this quake.</p>
+          }
+        }
+      }
+    }
+    <!-- Kept alive so a chosen range survives switching views. -->
+    <app-sidebar
+      [hidden]="view !== 'filter'"
+      [applied]="filters"
+      (filtersChange)="applyFilters($event)" />
+    <app-footer />
+  </div>
+</aside>

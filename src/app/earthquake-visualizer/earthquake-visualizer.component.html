@@ -1,26 +1,8 @@
-<div class="quakes-visualizer">
-    <div class="canvas-container" style="cursor: grab;" #canvasContainer></div>
-  
-    <div class="pins-list">
-      <ul>
-        <li *ngFor="let marker of markers; let i = index">
-          <button
-            class="btn-bluesky full-width"
-            (click)="toggleMenu(i); selectedMarker = marker"
-          >
-            Lat: {{ marker.userData['lat'] }}, Long: {{ marker.userData['long'] }}
-          </button>
-          <div *ngIf="activeMenuIndex === i" class="custom-menu">
-            <button class="btn-secondary" (click)="focusOnMarker(i)">Focus on Marker</button>
-            <button class="btn-secondary" (click)="getMarkerDetails(i)">Show more Details</button>
-          </div>
-        </li>
-      </ul>
-    </div>
-  </div>
-  <style>
-    :host {
-      background-image: url("assets/images/space.jpg")
-    }
-  </style>
-  
+<div class="canvas" [class.ready]="ready" [class.failed]="failed" #canvasContainer></div>
+@if (failed) {
+  <p>The 3D globe can't run in this browser. The quake list still works.</p>
+} @else if (!ready) {
+  <svg class="trace" viewBox="0 0 200 40" role="img" aria-label="Loading globe">
+    <path pathLength="1" d="M0 20h50l5-6 6 12 6-20 7 32 7-36 7 34 6-24 6 14 5-6h95" />
+  </svg>
+}

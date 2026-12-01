@@ -1,58 +1,55 @@
-import { ChangeDetectionStrategy, Component, signal, EventEmitter, Output } from '@angular/core';
-import { DateRange, MatCalendar, MatDatepickerModule } from '@angular/material/datepicker';
-import { MatInputModule } from '@angular/material/input';
-import { MatFormFieldModule } from '@angular/material/form-field';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { DateRange, MatCalendar } from '@angular/material/datepicker';
 import { provideNativeDateAdapter } from '@angular/material/core';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { CommonModule, formatDate } from '@angular/common';
-import { MatCard } from '@angular/material/card';
-import { MatAccordion, matExpansionAnimations, MatExpansionPanel, MatExpansionPanelContent, MatExpansionPanelDescription, MatExpansionPanelHeader, MatExpansionPanelTitle } from '@angular/material/expansion';
+import { PlanetFilters } from '../shared/interfaces/planet.interface';
 
+export type DateFilters = Pick<PlanetFilters, 'startDate' | 'endDate'>;
 
+/** Date-range picker for the quake list. */
 @Component({
-    selector: 'app-sidebar',
-    standalone: true,
-    providers: [provideNativeDateAdapter()],
-    imports: [CommonModule, MatCalendar, MatAccordion, MatExpansionPanel, MatCard],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    templateUrl: './sidebar.component.html',
-    styleUrl: './sidebar.component.sass'
+  selector: 'app-sidebar',
+  providers: [provideNativeDateAdapter()],
+  imports: [MatCalendar, DatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './sidebar.component.html',
+  styleUrl: './sidebar.component.sass'
 })
 export class SidebarComponent {
+  /** The filters in effect; clearing them elsewhere also clears the calendar. */
+  @Input() set applied(filters: DateFilters | null) {
+    if (!filters) this.range = null;
+  }
+  @Output() filtersChange = new EventEmitter<DateFilters | null>();
 
-    readonly panelOpenState = signal(false);
+  range: DateRange<Date> | null = null;
+  readonly pastDate = new Date(1970, 0, 1);
 
-    filters: any = {
+  selectedDateChange(date: Date | null): void {
+    if (!date) return;
+    const start = this.range?.start;
+    if (!start || this.range?.end) {
+      this.range = new DateRange<Date>(date, null);
+    } else {
+      this.range = date < start ? new DateRange(date, start) : new DateRange(start, date);
     }
-    selectedRangeValue: DateRange<Date> | undefined;
+  }
 
-    pastDate = new Date(1970);
+  clear(): void {
+    this.range = null;
+    this.filtersChange.emit(null);
+  }
 
-    @Output() filtersChange = new EventEmitter<any>();
+  search(): void {
+    const { start, end } = this.range ?? {};
+    if (!start) return;
+    // Use UTC day boundaries so the API receives the calendar day that was picked.
+    const filters: DateFilters = { startDate: utcDay(start) };
+    if (end) filters.endDate = new Date(utcDay(end).getTime() + 86_400_000 - 1);
+    this.filtersChange.emit(filters);
+  }
+}
 
-    selectedDateChange(m: any) {
-        if (!this.selectedRangeValue?.start || this.selectedRangeValue?.end) {
-            this.selectedRangeValue = new DateRange<Date>(m, null);
-        } else {
-            const start = this.selectedRangeValue.start;
-            const end = m;
-            if (end < start) {
-                this.selectedRangeValue = new DateRange<Date>(end, start);
-            } else {
-                this.selectedRangeValue = new DateRange<Date>(start, end);
-            }
-        }
-        const from = this?.selectedRangeValue?.start?.toDateString() || '';
-        const to = this?.selectedRangeValue?.end?.toDateString() || '';
-
-        this.filters.from = from ? formatDate(from, 'yyyy-MM-dd', 'en-US') : '';
-        this.filters.to = to ? formatDate(to, 'yyyy-MM-dd', 'en-US') : '';
-
-        console.log(this.filters);
-    }
-
-    search() {
-        // Emit the filters when the search is triggered
-        this.filtersChange.emit(this.filters);
-      }
+function utcDay(date: Date): Date {
+  return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
 }

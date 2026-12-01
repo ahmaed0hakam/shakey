@@ -1,38 +1,18 @@
-@import "../../assets/sass/_variables"
 :host
-    margin-top: 93px
-.sidebar
-    min-width: 300px
-    background-color: #151b23
-    height: 100%
-    padding: 15px
-    position: relative
-    top: 0
-    bottom: auto
-    @media (max-width: 1320px)
-        width: 100%
+  display: block
 
-    .content
-        display: flex
-        flex-direction: column
-        justify-content: space-between
-        height: 100%
-        gap: 10px
-        h2
-            margin-bottom: 15px
-        h5
-            color: #151b23
+:host([hidden])
+  display: none
 
-        mat-card
-            padding: 10px
-        ul
-            list-style-type: none
-            padding: 0
-            li
-                margin: 10px 0
-                a
-                    color: $primary-color
-                    text-decoration: none
-                    &:hover
-                        text-decoration: underline
+p
+  color: var(--text-dim)
+  font-size: .875rem
 
+mat-calendar
+  max-width: 400px
+  margin: 4px auto 8px
+
+.actions
+  display: grid
+  grid-template-columns: 1fr 2fr
+  gap: 8px
