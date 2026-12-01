@@ -1,6 +1,15 @@
 <header>
   <a class="brand" routerLink="/" aria-label="Shakey home">
-    <img src="assets/images/logo-96.png" width="36" height="36" alt="">
+    <!-- Same artwork as public/favicon.svg. -->
+    <svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+      <clipPath id="brand-globe"><circle cx="32" cy="32" r="31" /></clipPath>
+      <circle class="globe" cx="32" cy="32" r="31" />
+      <g class="waves" clip-path="url(#brand-globe)">
+        <circle cx="39.5" cy="24.5" r="17" />
+        <circle cx="39.5" cy="24.5" r="30" />
+      </g>
+      <circle class="epicentre" cx="39.5" cy="24.5" r="8.5" />
+    </svg>
     <span>Shakey</span>
   </a>
 
