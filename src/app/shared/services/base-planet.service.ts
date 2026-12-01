@@ -9,10 +9,14 @@ export abstract class BasePlanetService {
   protected abstract readonly planetName: string;
   protected abstract readonly apiUrl: string;
 
+  /** True when the last request failed and sample data was returned instead. */
+  usingFallback = false;
+
   constructor(protected http: HttpClient) {}
 
   getQuakes(filters: PlanetFilters): Observable<QuakeData[]> {
     const params = this.buildQueryParams(filters);
+    this.usingFallback = false;
     
     // Use relative URL - interceptor will prepend the base API URL
     return this.http.get<ApiResponse<QuakeData>>(`/quakes`, { params })
@@ -20,6 +24,7 @@ export abstract class BasePlanetService {
         map(response => response.data || []),
         catchError(error => {
           console.error(`Error fetching ${this.planetName} quakes:`, error);
+          this.usingFallback = true;
           return of(this.getFallbackData());
         })
       );

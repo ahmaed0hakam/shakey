@@ -51,8 +51,7 @@ src/
 │       ├── services/              # Base services & utilities
 │       ├── interfaces/            # TypeScript interfaces
 │       ├── constants/             # Application constants
-│       ├── interceptors/          # HTTP interceptors
-│       └── styles/                # Shared styles
+│       └── interceptors/          # HTTP interceptors
 ├── assets/
 │   ├── images/                    # Application images
 │   └── sass/                      # Global styles and variables

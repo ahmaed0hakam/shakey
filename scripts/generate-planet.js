@@ -37,15 +37,14 @@ if (!fs.existsSync(planetDir)) {
 // Template functions
 const templates = {
   component: (name, displayName) => `import { Component } from '@angular/core';
-import { EarthquakeVisualizerComponent } from '../../earthquake-visualizer/earthquake-visualizer.component';
-import { SidebarComponent } from '../../sidebar/sidebar.component';
+import { PlanetExplorerComponent } from '../../planet-explorer/planet-explorer.component';
 import { ${displayName}Service } from './${name}.service';
 import { BasePlanetComponent } from '../../shared/components/base-planet.component';
 import { HttpClientModule } from '@angular/common/http';
 
 @Component({
   selector: 'app-${name}',
-  imports: [EarthquakeVisualizerComponent, SidebarComponent, HttpClientModule],
+  imports: [PlanetExplorerComponent, HttpClientModule],
   templateUrl: './${name}.component.html',
   styleUrls: ['./${name}.component.sass', '../planet.sass'],
   providers: [${displayName}Service]
@@ -80,10 +79,13 @@ export class ${displayName}Service extends BasePlanetService {
   }
 }`,
 
-  html: (name, displayName) => `<app-sidebar (filtersChange)="getQuakes($event)"></app-sidebar>
-@if (!isLoading) {
-  <app-earthquake-visualizer [planet]="'${name}'" [quakesData]="quakesData"></app-earthquake-visualizer>
-}`,
+  html: (name, displayName) => `<app-planet-explorer
+  planet="${name}"
+  [quakes]="quakesData"
+  [loading]="isLoading"
+  [sampleData]="usingSampleData"
+  (filtersChange)="getQuakes($event)" />
+`,
 
   sass: (name) => `// This component uses the shared planet.sass styles
 // No custom styles needed`,
@@ -262,6 +264,6 @@ console.log(`✅ Route added to app.routes.ts`);
 console.log(`✅ Planet config added to planet.constants.ts`);
 console.log(`\n📋 Final steps:`);
 console.log(`1. Add planet image to src/assets/images/${planetName}.jpg`);
-console.log(`2. Update navigation components (navbar/sidebar) to include ${displayName}`);
+console.log(`2. Optionally set accent, textures and recordsPath in planet.constants.ts (the navbar picks up ${displayName} automatically)`);
 console.log(`3. Test the new route: http://localhost:4200/${planetName}`);
 console.log(`\n🚀 Happy exploring! 🪐`); 

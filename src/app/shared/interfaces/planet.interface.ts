@@ -12,6 +12,12 @@ export interface PlanetConfig {
   name: string;
   radius: number;
   texturePath: string;
+  /** Optional resized textures, smallest first. Falls back to texturePath. */
+  textures?: [low: string, high: string];
+  /** Folder holding a seismogram image per quake id. */
+  recordsPath?: string;
+  quakeCause?: string;
+  accent?: string;
   atmosphere?: boolean;
   gravity?: number;
   temperature?: number;
